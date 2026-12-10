@@ -1,6 +1,16 @@
 import { put, list, del } from '@vercel/blob';
+import { timingSafeEqual } from 'node:crypto';
 
 const PREFIX = 'shadowwalk/';
+
+function isAuthorized(req) {
+  const expected = process.env.SHADOWWALK_SYNC_TOKEN;
+  const provided = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1] || '';
+  if (!expected || !provided) return false;
+  const expectedBytes = Buffer.from(expected);
+  const providedBytes = Buffer.from(provided);
+  return expectedBytes.length === providedBytes.length && timingSafeEqual(expectedBytes, providedBytes);
+}
 const MAX_BYTES = 256 * 1024;
 const validPath = (path) => typeof path === 'string' &&
   (/^shadowwalk\/projects\/[A-Za-z0-9_-]+\.[0-9a-f-]{36}\.json$/.test(path) ||
@@ -8,6 +18,12 @@ const validPath = (path) => typeof path === 'string' &&
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (!process.env.SHADOWWALK_SYNC_TOKEN) {
+    return res.status(503).json({ error: 'Shadowwalk 연결 키가 설정되지 않았습니다.' });
+  }
+  if (!isAuthorized(req)) {
+    return res.status(401).json({ error: 'Shadowwalk 연결 키가 올바르지 않습니다.' });
+  }
   if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.VERCEL_OIDC_TOKEN) {
     return res.status(503).json({ error: 'Vercel Blob 저장소가 연결되지 않았습니다.' });
   }

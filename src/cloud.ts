@@ -8,7 +8,10 @@ export interface CloudEntry {
 }
 
 async function request(path: string, options?: RequestInit) {
-  const response = await fetch(`/api/library${path}`, { cache: 'no-store', ...options });
+  const headers = new Headers(options?.headers);
+  const token = localStorage.getItem('shadowwalk_sync_token')?.trim();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`/api/library${path}`, { cache: 'no-store', ...options, headers });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.error || `클라우드 요청 실패 (${response.status})`);
