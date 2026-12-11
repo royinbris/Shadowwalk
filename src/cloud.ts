@@ -9,8 +9,6 @@ export interface CloudEntry {
 
 async function request(path: string, options?: RequestInit) {
   const headers = new Headers(options?.headers);
-  const token = localStorage.getItem('shadowwalk_sync_token')?.trim();
-  if (token) headers.set('Authorization', `Bearer ${token}`);
   const response = await fetch(`/api/library${path}`, { cache: 'no-store', ...options, headers });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));

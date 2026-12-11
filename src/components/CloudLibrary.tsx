@@ -15,7 +15,6 @@ export function CloudLibrary({ refreshKey, onOpenProject, onOpenText }: Props) {
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [syncToken, setSyncToken] = useState(() => localStorage.getItem('shadowwalk_sync_token') || '');
 
   const refresh = async () => {
     setLoading(true);
@@ -95,23 +94,6 @@ export function CloudLibrary({ refreshKey, onOpenProject, onOpenText }: Props) {
           <button onClick={() => inputRef.current?.click()} disabled={loading} className="text-xs px-3 py-1.5 rounded bg-sky-800 text-white disabled:opacity-50 flex items-center gap-1"><Upload size={13} /> TXT/JSON 올리기</button>
           <button onClick={() => void refresh()} disabled={loading} title="새로고침" className="p-1.5 rounded bg-zinc-800 text-zinc-200 disabled:opacity-50"><RefreshCw size={14} /></button>
         </div>
-      </div>
-      <div className="flex items-center gap-2 flex-wrap">
-        <input
-          type="password"
-          value={syncToken}
-          onChange={(event) => setSyncToken(event.target.value)}
-          placeholder="Shadowwalk 연결 키"
-          aria-label="Shadowwalk 연결 키"
-          className="min-w-0 flex-1 rounded bg-zinc-900 border border-zinc-700 px-3 py-1.5 text-sm text-white"
-        />
-        <button
-          onClick={() => {
-            localStorage.setItem('shadowwalk_sync_token', syncToken.trim());
-            void refresh();
-          }}
-          className="text-xs px-3 py-1.5 rounded bg-sky-800 text-white"
-        >연결</button>
       </div>
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       {loading && <p className="text-xs text-zinc-400">클라우드 파일을 확인하는 중…</p>}
